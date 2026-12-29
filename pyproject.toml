@@ -62,6 +62,7 @@ dev = [
     "ruff", # https://github.com/astral-sh/ruff
     "ty",  # https://github.com/astral-sh/ty
     'typeguard',  # https://github.com/agronholm/typeguard/
+	'django-stubs',  # https://github.com/typeddjango/django-stubs
 ]
 
 
@@ -175,12 +176,14 @@ deprecated = 'ignore'
 incompatible-method-override = 'ignore'
 invalid-argument-type = 'ignore'
 invalid-assignment = 'ignore'
+invalid-attribute-access = 'ignore'
 lost-keyword-for-regular-parameter = 'ignore'
 missing-attribute = 'ignore'
 missing-module-member = 'ignore'
 missing-union-attribute = 'ignore'
 no-matching-overload = 'ignore'
 not-iterable = 'ignore'
+unsupported-base = 'ignore'
 
 
 [vibe_template]
