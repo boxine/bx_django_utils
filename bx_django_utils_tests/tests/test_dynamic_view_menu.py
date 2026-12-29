@@ -17,25 +17,26 @@ class DynamicViewMenuTestCase(HtmlAssertionMixin, TestCase):
         response = self.client.get(path='/')
         self.assert_html_parts(response, parts=(
             '<title>Dynamic View Menu - Index | Django site admin</title>',
+            '<h1>Dynamic View Menu - Index</h1>',
             '''
-            <div id="content" class="colM">
-              <h1>Dynamic View Menu - Index</h1>
             <h2>Section 1</h2>
             <ul>
                 <li><a href="/redirect2admin/">Go to Django Admin</a></li>
             </ul>
+            ''',
+            '''
             <h2>Section 2</h2>
             <ul>
                 <li><a href="/demo1/">Dynamic View Menu - DEMO 1</a></li>
                 <li><a href="/demo2/">Dynamic View Menu - DEMO 2</a></li>
             </ul>
+            ''',
+            '''
             <h2>Section 3</h2>
             <ul>
                 <li><a href="/demo3/">Dynamic View Menu - DEMO 3</a></li>
             </ul>
-              <br class="clear">
-            </div>
-            '''
+            ''',
         ))
 
         response = self.client.get(path='/redirect2admin/')
@@ -48,13 +49,8 @@ class DynamicViewMenuTestCase(HtmlAssertionMixin, TestCase):
         response = self.client.get(path='/demo2/')
         self.assert_html_parts(response, parts=(
             '<title>Dynamic View Menu - DEMO 2 | Django site admin</title>',
-            '''
-            <div id="content" class="colM">
-                <h1>Dynamic View Menu - DEMO 2</h1>
-                DEMO 2 content
-                <br class="clear">
-            </div>
-            '''
+            '<h1>Dynamic View Menu - DEMO 2</h1>',
+            'DEMO 2 content',
         ))
 
         # registered with namespace?

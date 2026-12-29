@@ -13,8 +13,12 @@ classifiers = [
     'Topic :: Software Development :: Libraries :: Python Modules',
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Programming Language :: Python :: 3 :: Only",
     'Framework :: Django',
+    'Framework :: Django :: 5.2',
+    'Framework :: Django :: 6.0',
+    'Framework :: Django :: 6.1',
     'Intended Audience :: Developers',
 ]
 license = {text = "MIT"}
@@ -34,7 +38,8 @@ dev = [
     'coverage',  # https://github.com/nedbat/coveragepy
     'flake8',  # https://github.com/pycqa/flake8
     'flake8-bugbear',  # https://github.com/PyCQA/flake8-bugbear
-    'manageprojects',  # https://github.com/jedie/manageprojects
+    'manageprojects',  # TODO: Remove https://codeberg.org/jedie/manageprojects
+    'cli-base-utilities',  # https://codeberg.org/jedie/cli-base-utilities
     'twine',  # https://github.com/pypa/twine/
     'django-debug-toolbar',
     'beautifulsoup4',
@@ -55,6 +60,7 @@ dev = [
     'django-polymorphic',  # https://github.com/jazzband/django-polymorphic/
     #
     "ruff", # https://github.com/astral-sh/ruff
+    "ty",  # https://github.com/astral-sh/ty
     'typeguard',  # https://github.com/agronholm/typeguard/
 ]
 
@@ -112,10 +118,20 @@ extend-select = [
     "I", # isort: https://docs.astral.sh/ruff/rules/#isort-i
 ]
 ignore = [
-    "E402", # https://docs.astral.sh/ruff/rules/module-import-not-at-top-of-file/
-    "E731", # https://docs.astral.sh/ruff/rules/lambda-assignment/
-    "DTZ001", # datetime without a `tzinfo` argument
-    "RUF012", # Mutable default value for class attribute
+    "module-import-not-at-top-of-file", # https://docs.astral.sh/ruff/rules/module-import-not-at-top-of-file/
+    "lambda-assignment", # https://docs.astral.sh/ruff/rules/lambda-assignment/
+    "call-datetime-without-tzinfo", # datetime without a `tzinfo` argument
+    "mutable-class-default", # Mutable default value for class attribute
+    # TODO: Fix the following findings (new with ruff 0.17) in later PRs and remove the ignores:
+    "noqa-comments", # `noqa` comment used instead of `ruff: ignore`
+    "context-manager-iterator", # Use `Generator` instead of `Iterator` for a context manager
+    "unnecessary-dunder-call", # Unnecessary dunder call
+    "escape-sequence-in-docstring", # Use `r"""` if any backslashes in a docstring
+    "none-not-at-end-of-union", # `None` not at the end of the type union
+    "django-unordered-body-content-in-model", # Order of model's inner classes, methods, and fields
+    "subclass-builtin", # Subclassing `list`/`dict` can be error prone
+    "repeated-append", # Use `extend(...)` instead of repeatedly calling `append`
+    "unspecified-encoding", # open/read_text without explicit `encoding`
 ]
 
 [tool.ruff.lint.isort]
@@ -148,34 +164,28 @@ exclude_lines = [
 ]
 
 
-[tool.mypy]
-warn_unused_configs = true
-ignore_missing_imports = true
-allow_redefinition = true  # https://github.com/python/mypy/issues/7165
-show_error_codes = true
-plugins = []
-exclude = ['.venv', 'tests', 'migrations']
+[tool.ty.src]
+exclude = ['.venv', '**/tests/', '**/migrations/']
 
 
-[manageprojects] # https://github.com/jedie/manageprojects
-initial_revision = "013cb11"
-initial_date = 2024-07-08T14:39:09+02:00
-cookiecutter_template = "https://github.com/jedie/cookiecutter_templates/"
-cookiecutter_directory = "make-uv-python"
-applied_migrations = [
-    "4662321", # 2025-04-22T20:40:34+02:00
-    "af6dd62", # 2026-01-26T16:04:53+01:00
-    "69ee933", # 2026-03-28T10:01:57+01:00
+[tool.ty.rules]
+import-not-found = 'ignore'  # ignore missing imports
+# TODO: Fix the following findings in later PRs and remove the ignores:
+deprecated = 'ignore'
+incompatible-method-override = 'ignore'
+invalid-argument-type = 'ignore'
+invalid-assignment = 'ignore'
+lost-keyword-for-regular-parameter = 'ignore'
+missing-attribute = 'ignore'
+missing-module-member = 'ignore'
+missing-union-attribute = 'ignore'
+no-matching-overload = 'ignore'
+not-iterable = 'ignore'
+
+
+[vibe_template]
+template = "https://codeberg.org/jedie/vibe-template"
+path = "source_templates/make-uv-python"
+applied_revisions = [
+    "e51cc5ecf7c196115c536d77783f2efabf88573c",
 ]
-
-[manageprojects.cookiecutter_context.cookiecutter]
-full_name = "Jens Diemer"
-github_username = "jedie"
-author_email = "jens.diemer@boxine.de"
-package_name = "bx_django_utils"
-package_version = "85"
-package_description = "Various Django utility functions"
-package_url = "https://github.com/boxine/bx_django_utils"
-issues_url = "https://github.com/boxine/bx_django_utils/issues"
-license = "MIT"
-_template = "https://github.com/jedie/cookiecutter_templates/"

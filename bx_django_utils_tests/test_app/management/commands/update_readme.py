@@ -1,17 +1,15 @@
-from pathlib import Path
 
 from bx_py_utils.auto_doc import FnmatchExclude, assert_readme
 from django.core.management import BaseCommand
 
-import bx_django_utils
+from bx_django_utils_tests.constants import PACKAGE_ROOT
 
 
 README_FILENAME = 'README.md'
 
 
 def auto_doc_in_readme():
-    root_path = Path(bx_django_utils.__file__).parent.parent
-    readme_path = root_path / README_FILENAME
+    readme_path = PACKAGE_ROOT / README_FILENAME
 
     assert_readme(
         readme_path=readme_path,

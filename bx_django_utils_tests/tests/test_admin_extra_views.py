@@ -3,6 +3,7 @@ import logging
 import sys
 
 from bx_py_utils.test_utils.log_utils import NoLogs
+import django
 from django.contrib.admin import AdminSite
 from django.contrib.auth.models import User
 from django.core.management import call_command
@@ -146,8 +147,12 @@ class AdminTestCase(HtmlAssertionMixin, TestCase):
             parts=(
                 '<title>Site administration | Django site admin</title>',
                 (
-                    '<a href="" class="section"'
-                    ' title="Models in the Pseudo App 2 application">Pseudo App 2</a>'
+                    '<a href="" class="section">Pseudo App 2</a>'
+                    if django.VERSION >= (6, 1)
+                    else (
+                        '<a href="" class="section"'
+                        ' title="Models in the Pseudo App 2 application">Pseudo App 2</a>'
+                    )
                 ),
                 app1_demo1,
                 app1_demo2,
