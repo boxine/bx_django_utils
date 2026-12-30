@@ -399,6 +399,7 @@ and validate everything works with `make test`
 
 For other options, you can check out our makefile:
 
+[comment]: <> (✂✂✂ make help start ✂✂✂)
 ```bash
 ~$ git clone https://github.com/boxine/bx_django_utils.git
 ~$ cd bx_django_utils
@@ -406,26 +407,29 @@ For other options, you can check out our makefile:
 help                       List all commands
 install                    Install via "uv" (Used system installed "uv" tool, e.g.: "pipx install uv")
 update-requirements        Update requirements
-lint                       Check/fix code style by run: "ruff check --fix"
+lint                       Check code style by run: "ruff check"
+lint-fix                   Check and auto fix code style by run: "ruff check --fix"
 nox-list                   List all available nox sessions
 nox                        Run tests via nox with all environments and create coverage report
 test                       Run tests
 coverage-report            Creates coverage report
 coverage                   Run tests with coverage (Use better "nox" target)
+test-all                   Lint the source code and run tests via nox and create coverage report
 update-test-snapshot-files Update all snapshot files (by remove and recreate all snapshot files)
 update-test-migrations     Update migration files from the test project by recreating them
 update-readme              Update README.md (will be also done in tests)
-mypy                       Run mypy
+ty                         Run ty
 docker-test                Run tests in docker
 pip-audit                  Run https://github.com/pypa/pip-audit
 publish                    Release new version to PyPi
 makemessages               Make and compile locales message files
 start-dev-server           Start Django dev. server with the test project
-clean                      Remove created files from the test project
+clean                      Remove created files from the test project (e.g.: SQlite, static files)
 playwright-install         Install test browser for Playwright tests
 playwright-inspector       Run Playwright inspector
 playwright-tests           Run only the Playwright tests
 ```
+[comment]: <> (✂✂✂ make help end ✂✂✂)
 
 You can start the test project with the Django developing server, e.g.:
 ```bash

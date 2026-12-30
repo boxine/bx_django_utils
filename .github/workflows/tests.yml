@@ -47,6 +47,10 @@ jobs:
         make playwright-install
         make nox-list
 
+    - name: 'Check code style'
+      run: |
+        make lint
+
     - name: 'Run tests with Python ${{ matrix.python-version }} Django ${{ matrix.django-version }}'
       env:
         PYTHONUNBUFFERED: 1

@@ -133,7 +133,12 @@ class FeatureFlagIntegrationTestCase(FeatureFlagTestCaseMixin, HtmlAssertionMixi
                 f'<p>Last changed by test-superuser {human_duration(action_time)} ago.</p>',
             ),
         )
-        assert_html_response_snapshot(response, query_selector='#content', validate=False)
+        assert_html_response_snapshot(
+            response,
+            query_selector='#content',
+            validate=False,
+            name_suffix=get_django_name_suffix(),
+        )
 
 
 class PersistentFeatureFlagTestCase(FeatureFlagTestCaseMixin, TestCase):

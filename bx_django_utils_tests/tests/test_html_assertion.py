@@ -59,7 +59,7 @@ class HtmlAssertionTestCase(HtmlAssertionMixin, TestCase):
             '     "The last message."\n'
             ' ]'
         )
-        with self.assertRaisesMessage(AssertionError, msg), RedirectOut() as buffer:
+        with self.assertRaisesMessage(AssertionError, msg), RedirectOut(exception_fallback_print=False) as buffer:
             self.assert_messages(response, expected_messages=[
                 'First message.',
                 'Second X message.',

@@ -1,10 +1,9 @@
-from pathlib import Path
 from unittest import TestCase
 
 from bx_py_utils.doc_write.api import GeneratedInfo, generate
 from bx_py_utils.path import assert_is_file
 
-import bx_django_utils
+from bx_django_utils_tests.constants import PACKAGE_ROOT
 
 
 class DocuWriteApiTestCase(TestCase):
@@ -14,7 +13,7 @@ class DocuWriteApiTestCase(TestCase):
         More info:
         https://github.com/boxine/bx_py_utils/tree/master/bx_py_utils/doc_write
         """
-        base_path = Path(bx_django_utils.__file__).parent.parent
+        base_path = PACKAGE_ROOT
         assert_is_file(base_path / 'pyproject.toml')
 
         info: GeneratedInfo = generate(base_path=base_path)

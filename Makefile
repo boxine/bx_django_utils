@@ -21,8 +21,12 @@ update-requirements:  ## Update requirements
 	$(MAKE) pip-audit
 
 .PHONY: lint
-lint: ## Check/fix code style by run: "ruff check --fix"
-	uv run ruff check --fix
+lint: ## Check code style by run: "ruff check"
+	uv run ruff check
+
+.PHONY: lint-fix
+lint-fix: ## Check and auto fix code style by run: "ruff check --fix"
+	uv run ruff check --fix --exit-non-zero-on-fix
 
 .PHONY: nox-list
 nox-list:  ## List all available nox sessions
@@ -49,6 +53,9 @@ coverage:  ## Run tests with coverage (Use better "nox" target)
 	uv run coverage run
 	$(MAKE) coverage-report
 
+.PHONY: test-all
+test-all: lint nox ## Lint the source code and run tests via nox and create coverage report
+
 .PHONY: update-test-snapshot-files
 update-test-snapshot-files:   ## Update all snapshot files (by remove and recreate all snapshot files)
 	find . -type f -name '*.snapshot.*' -delete
@@ -66,9 +73,9 @@ update-test-migrations:  ## Update migration files from the test project by recr
 update-readme:   ## Update README.md (will be also done in tests)
 	./manage.sh update_readme
 
-.PHONY: mypy
-mypy:  ## Run mypy
-	uv run mypy .
+.PHONY: ty
+ty:  ## Run ty
+	uv run ty check
 
 .PHONY: docker-test
 docker-test:  ## Run tests in docker

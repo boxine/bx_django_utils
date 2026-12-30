@@ -1,6 +1,4 @@
 from importlib.metadata import version
-from pathlib import Path
-import subprocess
 
 from bx_py_utils.path import assert_is_file
 from bx_py_utils.test_utils.unittest_utils import assert_no_flat_tests_functions
@@ -12,22 +10,13 @@ from packaging.version import Version
 
 import bx_django_utils
 from bx_django_utils.test_utils.html_assertion import HtmlAssertionMixin
+from bx_django_utils_tests.constants import PACKAGE_ROOT
 
 
-PACKAGE_ROOT = Path(bx_django_utils.__file__).parent.parent
 assert_is_file(PACKAGE_ROOT / 'pyproject.toml')
 
 
 class ProjectSetupTestCase(SimpleTestCase):
-    def test_code_style(self):
-        try:
-            output = subprocess.check_output(['make', 'lint'], stderr=subprocess.STDOUT, cwd=PACKAGE_ROOT, text=True)
-        except subprocess.CalledProcessError:
-            self.fail('Code style is not correct and can not be fixed! Fix is manual!')
-        else:
-            self.assertIn('ruff', output, f'Output was:\n{output}')
-            self.assertIn('All checks passed!', output, f'Output was:\n{output}')
-
     def test_version(self):
         # We get a version string:
         bx_py_utils_version_str = version('bx_django_utils')

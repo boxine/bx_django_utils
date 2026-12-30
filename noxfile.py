@@ -9,7 +9,7 @@ from nox.sessions import Session
 
 
 PYTHON_VERSIONS = ('3.14', '3.13', '3.12')
-DJANGO_VERSIONS = ('6.0', '5.2')  # TODO: Add newer Django versions
+DJANGO_VERSIONS = ('6.1', '6.0', '5.2')
 
 
 @nox.session(
@@ -28,7 +28,7 @@ def tests(session: Session, django: str):
         '--python',
         session.python,
         '--upgrade-package',
-        f'django~={django}',
+        f'django=={django}.*',  # e.g. ==6.0.* matches only Django v6.0.x
         env={'UV_PROJECT_ENVIRONMENT': session.virtualenv.location},
     )
 
