@@ -3,9 +3,10 @@
     e.g.:
         create/update/delete model entries etc.
 """
+
 from collections.abc import Callable
 import dataclasses
-from typing import Any
+from typing import Any, Literal
 from uuid import UUID
 import warnings
 
@@ -14,9 +15,12 @@ from django.db import models
 from django.db.models.options import Options
 
 
+# Fixme: convert to Enum
 STORE_BEHAVIOR_IGNORE = "i"  # Ignore the value completely
 STORE_BEHAVIOR_SET_IF_EMPTY = "e"  # Use the value only if we currently have no one.
 STORE_BEHAVIOR_SKIP_EMPTY = "s"  # Don't store empty values (and maybe overwrite existing one)
+
+type StoreBehaviorT = Literal["i", "e", "s"]
 
 
 class InvalidStoreBehavior(FieldDoesNotExist):
@@ -28,18 +32,25 @@ class InvalidStoreBehavior(FieldDoesNotExist):
 def full_clean(
     *,
     instance: models.Model,
-    lookup: None | dict,
-    validate_unique=False,
+    lookup: dict[str, Any] | None,
+    validate_unique: bool = False,
 ) -> None:
     try:
         instance.full_clean(validate_unique=validate_unique)
     except ValidationError as err:
-        opts: Options = instance._meta
+        opts: Options[models.Model] = instance._meta
         err.add_note(f'model={opts.app_label}.{opts.object_name} {lookup=} {instance.pk=}')
         raise
 
 
-def create(*, ModelClass: type[models.Model], call_full_clean=True, save_kwargs=None, validate_unique=False, **values):
+def create[M: models.Model](
+    *,
+    ModelClass: type[M],
+    call_full_clean: bool = True,
+    save_kwargs: dict[str, Any] | None = None,
+    validate_unique: bool = False,
+    **values: object,
+) -> M:
     """
     Create a new model instance with optional validate before create.
     """
@@ -65,7 +76,7 @@ class FieldUpdate:
 
 
 @dataclasses.dataclass
-class CreateOrUpdateResult:
+class CreateOrUpdateResult[M: models.Model]:
     """
     Result object returned by create_or_update2() with all information about create/save a model.
     Contains:
@@ -73,28 +84,30 @@ class CreateOrUpdateResult:
         List of model field names that are: Updated / ignored / not overwritten
     """
     # Model instance object that was created or updated:
-    instance: models.Model = None
+    instance: M
 
     # If True: new instance was created else: existing was updated:
     created: bool = False
 
     # Fields that are updated (Empty list if model was created!):
-    updated_fields: list = dataclasses.field(default_factory=list)
+    updated_fields: list[str] = dataclasses.field(default_factory=list)
 
     # Old and new values if a existing instance was updates (Empty if new instance created):
     update_info: list[FieldUpdate] = dataclasses.field(default_factory=list)
 
     # Field names that ignored by "STORE_BEHAVIOR_IGNORE":
-    ignored_fields: list = dataclasses.field(default_factory=list)
+    ignored_fields: list[str] = dataclasses.field(default_factory=list)
 
     # Field names that are not overwritten (STORE_BEHAVIOR_SET_IF_EMPTY):
-    not_overwritten_fields: list = dataclasses.field(default_factory=list)
+    not_overwritten_fields: list[str] = dataclasses.field(default_factory=list)
 
     # Field names that are not filles with empty value (STORE_BEHAVIOR_SKIP_EMPTY):
-    skip_empty_values: list = dataclasses.field(default_factory=list)
+    skip_empty_values: list[str] = dataclasses.field(default_factory=list)
 
 
-def update_model_field(*, instance, field_name, old_value, new_value, result: CreateOrUpdateResult):
+def update_model_field[M: models.Model](
+    *, instance: M, field_name: str, old_value: Any, new_value: Any, result: CreateOrUpdateResult[M]
+):
     """
     Default callback for create_or_update2() to set a changed model field value and expand CreateOrUpdateResult
     """
@@ -112,17 +125,17 @@ def update_model_field(*, instance, field_name, old_value, new_value, result: Cr
     result.update_info.append(FieldUpdate(field_name=field_name, old_value=old_value, new_value=new_value))
 
 
-def create_or_update2(
+def create_or_update2[M: models.Model](
     *,
-    ModelClass: type[models.Model],
-    lookup: dict | None = None,
+    ModelClass: type[M],
+    lookup: dict[str, Any] | None = None,
     call_full_clean: bool = True,
     validate_unique: bool = False,
-    store_behavior: dict | None = None,
-    save_kwargs: dict | None = None,
-    update_model_field_callback: Callable = update_model_field,
-    **values,
-) -> CreateOrUpdateResult:
+    store_behavior: dict[str, StoreBehaviorT] | None = None,
+    save_kwargs: dict[str, Any] | None = None,
+    update_model_field_callback: Callable[..., None] = update_model_field,
+    **values: object,
+) -> CreateOrUpdateResult[M]:
     """
     Create a new model instance or update a existing one and returns CreateOrUpdateResult instance
     Similar to django's own create_or_update() but:
@@ -149,11 +162,12 @@ def create_or_update2(
     """
     if save_kwargs is None:
         save_kwargs = {}
-    result = CreateOrUpdateResult()
 
-    to_be_ignore_fields = set()  # Fields that should be ignored.
-    to_be_set_if_empty_fields = set()  # Fields that should are set only when empty.
-    to_be_skiped_if_empty = set()  # Fields that should not filled with empty values
+    to_be_ignore_fields: set[str] = set()  # Fields that should be ignored.
+    to_be_set_if_empty_fields: set[str] = set()  # Fields that should are set only when empty.
+    to_be_skiped_if_empty: set[str] = set()  # Fields that should not filled with empty values
+
+    result_ignored_fields: list[str] = []
 
     if store_behavior:
         opts = ModelClass._meta
@@ -189,7 +203,7 @@ def create_or_update2(
         filtered_values = {}
         for key, value in values.items():
             if key in to_be_ignore_fields:
-                result.ignored_fields.append(key)
+                result_ignored_fields.append(key)
             else:
                 filtered_values[key] = value
 
@@ -199,8 +213,7 @@ def create_or_update2(
             ModelClass=ModelClass, call_full_clean=call_full_clean, save_kwargs=save_kwargs,
             validate_unique=validate_unique,
             **filtered_values)
-        result.instance = instance
-        result.created = True
+        result = CreateOrUpdateResult(instance, ignored_fields=result_ignored_fields, created=True)
         return result
 
     # Try to update a existing object
@@ -215,11 +228,11 @@ def create_or_update2(
             **lookup,
             **filtered_values
         )
-        result.instance = instance
-        result.created = True
+        result = CreateOrUpdateResult(instance, ignored_fields=result_ignored_fields, created=True)
         return result
 
     # Store values:
+    result = CreateOrUpdateResult(instance, ignored_fields=result_ignored_fields)
 
     for field_name, value in filtered_values.items():
         if not value and field_name in to_be_skiped_if_empty:
@@ -263,9 +276,9 @@ def create_or_update2(
 def create_or_update(
     *,
     ModelClass: type[models.Model],
-    lookup: dict | None = None,
+    lookup: dict[str, Any] | None = None,
     call_full_clean: bool = True,
-    **values,
+    **values: Any,
 ):
     """
     Create a new model instance or update a existing one. Deprecated! Use: create_or_update2()

@@ -1,15 +1,17 @@
 from collections.abc import Callable
 import dataclasses
+from typing import override
 
 from django.contrib.admin import AdminSite
 from django.contrib.admin.sites import site as default_site
+from django.http import HttpRequest
 from django.utils.text import slugify
 
 from bx_django_utils.admin_extra_views.conditions import only_staff_user
 
 
-_APP_LABELS = set()
-_URL_NAMES = set()
+_APP_LABELS: set[str] = set()
+_URL_NAMES: set[str] = set()
 
 
 @dataclasses.dataclass
@@ -19,14 +21,14 @@ class AdminExtraMeta:
     """
 
     name: str  # localized display name
-    app_label: str = None  # Optional: Will be set from name, if not defined
+    app_label: str | None = None  # Optional: Will be set from name, if not defined
 
     # must all be met to display. If not set: only_staff_user() will be added:
-    conditions: set[Callable] = dataclasses.field(default_factory=set)
+    conditions: set[Callable[[HttpRequest], bool]] = dataclasses.field(default_factory=set)
 
     # Set via set_url_info():
-    url: str = None
-    url_name: str = None
+    url: str | None = None
+    url_name: str | None = None
 
     def __post_init__(self):
         if not self.app_label:
@@ -39,9 +41,13 @@ class AdminExtraMeta:
             # Add default condition if nothing set:
             self.conditions.add(only_staff_user)
 
-    def __eq__(self, other):
+    @override
+    def __eq__(self, other: object) -> bool:
+        if not isinstance(other, AdminExtraMeta):
+            return False
         return self.app_label == other.app_label
 
+    @override
     def __hash__(self):
         return hash(self.app_label)
 
@@ -64,7 +70,7 @@ class PseudoApp:
     Represents information about a Django App. Instance must be pass to @register_admin_view()
     """
 
-    meta: AdminExtraMeta = None
+    meta: AdminExtraMeta | None = None
 
     # Will be filled by @register_admin_view():
     views: list = dataclasses.field(default_factory=list)
