@@ -1,9 +1,12 @@
 import django
-from django.test import TestCase
+from django.contrib import admin
+from django.test import RequestFactory, TestCase
 from model_bakery import baker
 
+from bx_django_utils.admin_utils.filters import ExistingCountedListFilter
 from bx_django_utils.test_utils.html_assertion import HtmlAssertionMixin
 from bx_django_utils.test_utils.users import make_test_user
+from bx_django_utils_tests.approve_workflow_test_app.models import ApproveTestModel
 from bx_django_utils_tests.test_app.models import (
     ColorFieldTestModel,
     CreateOrUpdateTestModel,
@@ -141,6 +144,24 @@ class ExistingCountedListFilterTestCase(HtmlAssertionMixin, TestCase):
             slug='foo2',
             blank_field='a value',
         )
+
+    def test_uuid_primary_key(self):
+        class PrimaryKeyFilter(ExistingCountedListFilter):
+            title = 'ID'
+            parameter_name = 'pk'
+            model_field_name = 'pk'
+
+        first = ApproveTestModel.objects.create(name='First')
+        second = ApproveTestModel.objects.create(name='Second')
+        request = RequestFactory().get('/', {'pk': str(first.pk)})
+        model_admin = admin.ModelAdmin(ApproveTestModel, admin.site)
+        list_filter = PrimaryKeyFilter(request, dict(request.GET.lists()), ApproveTestModel, model_admin)
+
+        self.assertCountEqual(
+            list_filter.lookup_choices,
+            [(str(first.pk), f'{first.pk} (1)'), (str(second.pk), f'{second.pk} (1)')],
+        )
+        self.assertQuerySetEqual(list_filter.queryset(request, model_admin.get_queryset(request)), [first])
 
     def _get_changelist_items(self, response):
         results = response.context['results']

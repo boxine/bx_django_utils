@@ -141,15 +141,15 @@ class ExistingCountedListFilter(admin.SimpleListFilter):
             .values(self.model_field_name)
             .annotate(count=Count('pk'))
         )
-        return [
-            (
-                quote_plus(filter_entry[self.model_field_name]),
-                self.value_fmt.format(
-                    value=filter_entry[self.model_field_name], count=filter_entry['count']
-                ),
-            )
-            for filter_entry in qs
-        ]
+        lookups = []
+        for entry in qs:
+            value = entry[self.model_field_name]
+            # Preserve raw bytes and use the text form of model values such as UUIDs.
+            key = value if isinstance(value, (bytes, bytearray)) else str(value)
+            label = self.value_fmt.format(value=value, count=entry['count'])
+            lookups.append((quote_plus(key), label))
+
+        return lookups
 
     def queryset(self, request, queryset):
         if filter_value := self.value():
